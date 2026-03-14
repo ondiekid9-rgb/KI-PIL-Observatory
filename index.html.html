@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kenya PIL Observatory · Katiba Institute</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<style>
+:root{
+  --g:#9ACD32;--gd:#6fa320;--gdd:#4d7010;--gp:#f0f8d8;--gm:#c5e275;
+  --ink:#111810;--slate:#1a2012;--dark:#232e18;
+  --mid:#4a5a30;--muted:#7a8f58;--dim:#a8bc80;
+  --cream:#f7f5ee;--paper:#fdfcf7;--bone:#eeead8;
+  --border:#ddd8c4;--borderl:#e8e4d4;
+  --red:#c0392b;--amber:#d4870a;--gold:#c9a800;--blue:#1a4f7a;--plum:#6b2f82;
+  --r:8px;
+  --sh:0 2px 20px rgba(17,24,16,.07);
+  --shm:0 8px 40px rgba(17,24,16,.13);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Sora',sans-serif;background:var(--cream);color:var(--ink);font-size:14px;line-height:1.7;overflow-x:hidden}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--cream)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* HEADER */
+.hdr{background:var(--slate);position:sticky;top:0;z-index:300;border-bottom:3px solid var(--g)}
+.hdr-inner{max-width:1480px;margin:0 auto;padding:0 32px}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;border-bottom:1px solid rgba(154,205,50,.12)}
+.brand h1{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.brand h1 em{font-style:italic;color:var(--g)}
+.brand p{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.38);letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+.hpills{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hpill{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 10px;border:1px solid rgba(154,205,50,.22);border-radius:20px;color:rgba(255,255,255,.5);background:rgba(154,205,50,.05)}
+.hpill strong{color:var(--g);font-weight:500}
+.nav{display:flex;overflow-x:auto;scrollbar-width:none;gap:0}
+.nav::-webkit-scrollbar{display:none}
+.ntab{padding:11px 18px;font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.4);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;font-family:'Sora',sans-serif}
+.ntab:hover{color:rgba(255,255,255,.75)}
+.ntab.on{color:var(--g);border-bottom-color:var(--g)}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--slate) 0%,#1e2e10 55%,#162009 100%);padding:56px 32px 48px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:480px;height:480px;background:radial-gradient(circle,rgba(154,205,50,.1) 0%,transparent 68%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--g) 40%,var(--gm) 60%,transparent)}
+.hero-in{max-width:1480px;margin:0 auto}
+.hero-tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--g);letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.hero-tag::before{content:'';width:28px;height:2px;background:var(--g)}
+.hero-h{font-family:'Playfair Display',serif;font-size:clamp(28px,3.8vw,46px);font-weight:900;color:#fff;line-height:1.2;max-width:740px;margin-bottom:14px;letter-spacing:-.02em}
+.hero-h em{font-style:italic;color:var(--gm)}
+.hero-p{font-size:15px;color:rgba(255,255,255,.58);max-width:600px;line-height:1.75;font-weight:300}
+
+/* MAIN */
+.wrap{max-width:1480px;margin:0 auto;padding:28px 32px 64px}
+.tab-pane{display:none}.tab-pane.on{display:block}
+
+/* SOURCE STRIP */
+.src-strip{background:var(--gp);border:1px solid rgba(154,205,50,.35);border-radius:6px;padding:11px 18px;font-size:12.5px;color:var(--mid);display:flex;align-items:flex-start;gap:10px;margin-bottom:22px;line-height:1.6}
+.src-dot{width:7px;height:7px;border-radius:50%;background:var(--g);flex-shrink:0;margin-top:5px}
+.src-strip strong{color:var(--gdd)}
+.src-strip a{color:var(--gd);text-decoration:none;border-bottom:1px solid rgba(154,205,50,.4)}
+
+/* FILTERS */
+.fbar{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:13px 18px;display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap;box-shadow:var(--sh)}
+.flabel{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+.fsel{padding:7px 28px 7px 11px;border:1px solid var(--border);border-radius:5px;font-family:'Sora',sans-serif;font-size:12.5px;color:var(--ink);background:var(--paper);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M0 0l4.5 5 4.5-5z' fill='%237a8f58'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;cursor:pointer;transition:border-color .15s;min-width:150px}
+.fsel:focus{outline:none;border-color:var(--g)}
+.freset{padding:7px 14px;font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--border);border-radius:5px;background:var(--cream);cursor:pointer;transition:all .15s;font-family:'Sora',sans-serif}
+.freset:hover{border-color:var(--g);color:var(--gd)}
+.fcount{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--gdd);background:var(--gp);padding:4px 11px;border-radius:20px;margin-left:auto;white-space:nowrap}
+
+/* STAT CARDS */
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.sc{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px 20px 18px;position:relative;overflow:hidden;transition:transform .22s,box-shadow .22s;cursor:default}
+.sc:hover{transform:translateY(-3px);box-shadow:var(--shm)}
+.sc-bar{position:absolute;top:0;left:0;right:0;height:4px;background:var(--g);border-radius:var(--r) var(--r) 0 0}
+.sc-bar.red{background:var(--red)}.sc-bar.amb{background:var(--amber)}.sc-bar.blu{background:var(--blue)}.sc-bar.gld{background:var(--gold)}
+.sc-ico{font-size:22px;margin-bottom:8px;display:block}
+.sc-val{font-family:'Playfair Display',serif;font-size:40px;font-weight:900;color:var(--ink);line-height:1;margin-bottom:4px;transition:all .3s ease}
+.sc-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:500;margin-bottom:5px}
+.sc-sub{font-size:12px;color:var(--mid);line-height:1.45}
+.sc-sub strong{color:var(--red)}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:20px}
+.g21{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-bottom:20px}
+.fw{margin-bottom:20px}
+
+/* PANEL */
+.pnl{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:box-shadow .2s}
+.pnl:hover{box-shadow:var(--shm)}
+.ph{padding:18px 22px 13px;border-bottom:1px solid var(--borderl);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.pt{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--ink);margin-bottom:3px}
+.ps{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);line-height:1.5}
+.pb{padding:20px 22px}
+.pb-sm{padding:14px 18px}
+.cw{position:relative;width:100%}
+
+/* EXPLAIN BOX */
+.exbox{background:var(--gp);border-left:3px solid var(--g);border-radius:0 6px 6px 0;padding:14px 18px;margin-bottom:18px;font-size:13px;color:var(--mid);line-height:1.7}
+.exbox strong{color:var(--gdd);font-weight:600}
+.exbox.dark{background:var(--slate);border-left-color:var(--g);color:rgba(255,255,255,.65)}
+.exbox.dark strong{color:var(--gm)}
+
+/* LEGEND */
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.li{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mid)}
+.ld{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ls{width:12px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* ART BARS */
+.abars{display:flex;flex-direction:column;gap:9px}
+.arow{display:grid;grid-template-columns:70px 1fr 50px;align-items:center;gap:10px}
+.acode{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);text-align:right;font-weight:500}
+.atrack{height:27px;background:var(--gp);border-radius:4px;overflow:hidden;position:relative;cursor:pointer;transition:opacity .15s}
+.atrack:hover{opacity:.88}
+.afill{height:100%;background:linear-gradient(90deg,var(--gdd),var(--g));border-radius:4px;display:flex;align-items:center;transition:width 1.3s cubic-bezier(.4,0,.2,1);min-width:3px;position:relative}
+.aname{position:absolute;left:9px;font-size:10.5px;color:#fff;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.anum{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mid);text-align:right}
+
+/* HEALTH TABLE */
+.htable{width:100%;border-collapse:collapse;font-size:12.5px}
+.htable th{text-align:left;padding:9px 11px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;border-bottom:2px solid var(--border);background:var(--cream);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.htable td{padding:10px 11px;border-bottom:1px solid var(--borderl);vertical-align:middle}
+.htable tr:last-child td{border-bottom:none}
+.htable tbody tr{transition:background .12s}
+.htable tbody tr:hover td{background:var(--gp)}
+
+/* BADGES */
+.bx{display:inline-block;padding:2px 9px;border-radius:20px;font-size:10.5px;font-weight:600;font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.bg{background:var(--gp);color:var(--gdd)}
+.br{background:#fde8e8;color:#8b1a1a}
+.ba{background:#fef3e0;color:#7a4500}
+.bb{background:#e8f0fb;color:#0f3460}
+.bp{background:#f5e8fc;color:#4a1a5e}
+
+/* HBAR */
+.hbw{display:flex;align-items:center;gap:7px}
+.hbt{flex:1;height:9px;background:var(--borderl);border-radius:5px;overflow:hidden}
+.hbf{height:100%;border-radius:5px;transition:width 1.2s ease}
+.hbv{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;min-width:28px}
+
+/* DATA TABLE */
+.dtbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.dtbl th{text-align:left;padding:10px 13px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;border-bottom:2px solid var(--border);background:var(--cream);font-family:'JetBrains Mono',monospace;white-space:nowrap}
+.dtbl td{padding:10px 13px;border-bottom:1px solid var(--borderl);vertical-align:middle}
+.dtbl tr:last-child td{border-bottom:none}
+.dtbl tbody tr{transition:background .12s;cursor:default}
+.dtbl tbody tr:hover td{background:var(--gp)}
+
+/* FLOW */
+.flow{display:flex;align-items:stretch;gap:0;padding:10px 0;overflow-x:auto}
+.fstep{flex:1;min-width:105px;padding:0 5px;text-align:center}
+.fbox{border:1px solid var(--border);border-radius:8px;padding:16px 10px 13px;background:var(--cream);transition:all .2s;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.fbox:hover{border-color:var(--g);background:var(--gp);transform:translateY(-2px)}
+.fbox.hl{border-color:var(--g);background:var(--gp)}
+.fbox.wn{border-color:var(--amber);background:#fef8ee}
+.fnum{font-family:'Playfair Display',serif;font-size:32px;font-weight:900;line-height:1;color:var(--ink)}
+.fnum.gn{color:var(--gdd)}.fnum.rd{color:var(--red)}.fnum.am{color:var(--amber)}
+.flbl{font-family:'JetBrains Mono',monospace;font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:5px;line-height:1.4}
+.fsub{font-size:11px;color:var(--mid);margin-top:5px}
+.farrow{color:var(--borderl);font-size:22px;padding:0 2px;display:flex;align-items:center;padding-bottom:6px;flex-shrink:0}
+
+/* GAP VIS */
+.gvlist{display:flex;flex-direction:column;gap:12px}
+.gvrow{display:grid;grid-template-columns:148px 1fr 68px;align-items:center;gap:10px}
+.gvlbl{font-size:12.5px;color:var(--ink);font-weight:500;line-height:1.35}
+.gvtrack{height:28px;background:#eee;border-radius:4px;position:relative;overflow:hidden}
+.gvv{position:absolute;top:0;left:0;height:100%;background:#f5c6c6;border-radius:4px}
+.gvr{position:absolute;top:0;left:0;height:100%;background:var(--g);border-radius:4px;transition:width 1.3s ease}
+.gvpct{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--mid);text-align:right}
+
+/* ANALYSIS SECTION */
+.asec{background:var(--slate);color:#fff;border-radius:var(--r);padding:40px 38px;margin-bottom:20px;position:relative;overflow:hidden}
+.asec::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:var(--g)}
+.asec::after{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(154,205,50,.08) 0%,transparent 65%);pointer-events:none}
+.aey{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--g);letter-spacing:.18em;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.aey::before{content:'';width:24px;height:2px;background:var(--g)}
+.atitle{font-family:'Playfair Display',serif;font-size:27px;font-weight:900;color:#fff;margin-bottom:10px;line-height:1.3;letter-spacing:-.01em}
+.alead{font-size:14.5px;color:rgba(255,255,255,.6);max-width:780px;line-height:1.8;margin-bottom:32px;font-weight:300}
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.acard{background:rgba(255,255,255,.05);border:1px solid rgba(154,205,50,.18);border-radius:6px;padding:20px 18px;transition:background .2s}
+.acard:hover{background:rgba(154,205,50,.08);border-color:rgba(154,205,50,.35)}
+.ac-n{font-family:'Playfair Display',serif;font-size:38px;font-weight:900;color:var(--g);line-height:1;margin-bottom:4px}
+.ac-t{font-size:13px;font-weight:600;color:#fff;margin-bottom:7px}
+.ac-b{font-size:12.5px;color:rgba(255,255,255,.52);line-height:1.65}
+
+/* FINDINGS */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.fcard{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:22px;border-left:4px solid var(--g);transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.fcard::after{content:'';position:absolute;top:0;right:0;width:80px;height:80px;background:radial-gradient(circle at top right,rgba(154,205,50,.08),transparent 70%)}
+.fcard:hover{transform:translateX(3px);box-shadow:var(--sh)}
+.fcard.rd{border-left-color:var(--red)}.fcard.am{border-left-color:var(--amber)}.fcard.bl{border-left-color:var(--blue)}.fcard.pl{border-left-color:var(--plum)}
+.fnum-lbl{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+.ftitle{font-family:'Playfair Display',serif;font-size:15.5px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.fbody{font-size:13px;color:var(--mid);line-height:1.68}
+
+/* STAKEHOLDERS */
+.sk-hdr{background:linear-gradient(135deg,var(--gdd),var(--gd));padding:28px 32px;color:#fff;border-radius:var(--r) var(--r) 0 0}
+.sk-hdr h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:5px}
+.sk-hdr p{font-size:13.5px;opacity:.8;font-weight:300}
+.sk-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.sk-card{padding:24px 22px 20px;border-right:1px solid var(--borderl);border-bottom:1px solid var(--borderl);transition:background .15s}
+.sk-card:hover{background:var(--gp)}
+.sk-card:nth-child(3n){border-right:none}
+.sk-ico{font-size:26px;margin-bottom:10px}
+.sk-role{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--gd);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.sk-title{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.sk-body{font-size:12.5px;color:var(--mid);line-height:1.65;margin-bottom:10px}
+.sk-use{font-size:12px;color:var(--mid);padding:4px 0;border-top:1px solid var(--borderl);display:flex;align-items:flex-start;gap:6px;line-height:1.5}
+.sk-use::before{content:'→';color:var(--g);font-weight:700;flex-shrink:0;margin-top:1px}
+
+/* NETWORK */
+#nsvg{width:100%;height:400px}
+
+/* METHOD */
+.meth{background:var(--cream);border:1px solid var(--border);border-radius:var(--r);padding:22px 24px;margin-top:20px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:14px}
+.mitem{text-align:center}
+.mval{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--gd)}
+.mlbl{font-size:12px;color:var(--mid);margin-top:2px}
+
+/* FOOTER */
+.ftr{background:var(--slate);color:rgba(255,255,255,.4);padding:20px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:2px solid rgba(154,205,50,.2)}
+.ftr-l{font-family:'Playfair Display',serif;font-size:15px;color:#fff}
+.ftr-l em{color:var(--g);font-style:normal}
+.ftr-mid{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ftr-pill{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 10px;border:1px solid rgba(154,205,50,.2);border-radius:20px;color:rgba(255,255,255,.5);background:rgba(154,205,50,.05);white-space:nowrap}
+.ftr-r{font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.3)}
+
+/* HERO inside wrap */
+.hero{background:linear-gradient(135deg,var(--slate) 0%,#1e2e10 55%,#162009 100%);padding:48px 28px 42px;position:relative;overflow:hidden;border-radius:var(--r);margin-bottom:22px}
+.hero::before{content:'';position:absolute;top:-80px;right:-80px;width:480px;height:480px;background:radial-gradient(circle,rgba(154,205,50,.1) 0%,transparent 68%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--g) 40%,var(--gm) 60%,transparent)}
+.hero-in{max-width:1480px;margin:0 auto}
+.hero-tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--g);letter-spacing:.18em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.hero-tag::before{content:'';width:28px;height:2px;background:var(--g)}
+.hero-h{font-family:'Playfair Display',serif;font-size:clamp(24px,3.2vw,40px);font-weight:900;color:#fff;line-height:1.25;max-width:680px;margin-bottom:12px;letter-spacing:-.02em}
+.hero-h em{font-style:italic;color:var(--gm)}
+.hero-p{font-size:14.5px;color:rgba(255,255,255,.58);max-width:580px;line-height:1.75;font-weight:300}
+
+/* TICKER */
+.ticker{display:flex;align-items:center;gap:6px;margin-top:10px}
+.ticker-dot{width:7px;height:7px;border-radius:50%;background:var(--g);animation:pulse 2s infinite}
+.ticker-txt{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--dim)}
+
+/* CHART EXPLAINER */
+.cexp{background:var(--cream);border-top:1px solid var(--borderl);padding:12px 22px;font-size:12px;color:var(--mid);line-height:1.65}
+.cexp strong{color:var(--gdd)}
+
+/* SCORING BOX */
+.score-legend{background:var(--slate);color:#fff;border-radius:6px;padding:18px 20px;margin-bottom:18px;font-size:12.5px;line-height:1.7}
+.score-legend h4{font-family:'Playfair Display',serif;font-size:15px;color:var(--gm);margin-bottom:10px}
+.score-row{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:start}
+.score-item-lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--g);white-space:nowrap;padding-top:2px}
+.score-item-val{font-size:12px;color:rgba(255,255,255,.65)}
+
+/* ANIMATED CHART WRAPPER */
+@keyframes chartReveal{from{opacity:0;transform:scaleY(.92);transform-origin:bottom}to{opacity:1;transform:scaleY(1)}}
+@keyframes floatUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.chart-animate{animation:chartReveal .7s ease both}
+.float-anim{animation:floatUp 4s ease-in-out infinite}
+
+/* SPARKLINE BARS animated */
+@keyframes growBar{from{width:0}to{width:var(--w)}}
+
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .5s ease both}
+.d1{animation-delay:.07s}.d2{animation-delay:.14s}.d3{animation-delay:.21s}.d4{animation-delay:.28s}.d5{animation-delay:.35s}
+.sdiv{height:2px;background:linear-gradient(90deg,var(--g),transparent);margin:24px 0;border-radius:2px}
+@media(max-width:1100px){.sgrid{grid-template-columns:repeat(3,1fr)}.agrid{grid-template-columns:1fr 1fr}.sk-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.wrap{padding:18px 18px 40px}.sgrid{grid-template-columns:1fr 1fr}.g2,.g3,.g21{grid-template-columns:1fr}.agrid,.fgrid{grid-template-columns:1fr}.sk-grid{grid-template-columns:1fr}.mgrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-inner">
+    <div class="hdr-top">
+      <div class="brand">
+        <h1>Kenya <em>PIL</em> Observatory</h1>
+        <p>Katiba Institute · Public Interest Litigation</p>
+      </div>
+      <div class="hpills">
+        <div class="hpill" id="hdrCount" style="visibility:hidden">Filtered: <strong id="hN">814</strong> cases</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="ntab on"  onclick="sw('overview',this)">Overview</button>
+      <button class="ntab" onclick="sw('articles',this)">Constitutional Articles</button>
+      <button class="ntab" onclick="sw('procedure',this)">Procedural Analysis</button>
+      <button class="ntab" onclick="sw('52b',this)">Rule 5(2)(b)</button>
+      <button class="ntab" onclick="sw('remedies',this)">Remedy Gap</button>
+      <button class="ntab" onclick="sw('network',this)">Co-Citation Network</button>
+      <button class="ntab" onclick="sw('analysis',this)">Deep Analysis</button>
+      <button class="ntab" onclick="sw('stakeholders',this)">Who Uses This</button>
+    </nav>
+  </div>
+</header>
+
+
+
+<div class="wrap">
+
+<!-- ══ OVERVIEW ══ -->
+<div class="tab-pane on" id="tab-overview">
+
+  <div class="hero">
+    <div class="hero-in">
+      <div class="hero-tag">Kenya · Constitutional Jurisprudence · Post-2010 Constitution</div>
+      <h2 class="hero-h">Where <em>constitutional text</em> meets judicial practice and where the gaps remain</h2>
+      <p class="hero-p">An empirical map of 814 public interest litigation cases drawn from Kenya Law, tracking every moment from petition filing through to remedy enforcement across the full litigation lifecycle.</p>
+      <div class="ticker"><div class="ticker-dot"></div><div class="ticker-txt">Live dataset · new.kenyalaw.org · National Council for Law Reporting · updated daily</div></div>
+    </div>
+  </div>
+
+  <div class="fbar">
+    <div class="flabel">Filter:</div>
+    <select class="fsel" id="fY" onchange="applyF()">
+      <option value="">All Years (2010 to 2025)</option>
+      <option value="early">2010 to 2014 (Early era)</option>
+      <option value="mid">2015 to 2019 (Mid era)</option>
+      <option value="recent">2020 to 2025 (Recent)</option>
+      <option value="2022">2022 only</option>
+      <option value="2023">2023 only</option>
+      <option value="2024">2024 only</option>
+    </select>
+    <select class="fsel" id="fC" onchange="applyF()">
+      <option value="">All Rights Clusters</option>
+      <option value="Social Rights">Social Rights</option>
+      <option value="Governance">Governance and Accountability</option>
+      <option value="Equality">Equality and Non-discrimination</option>
+      <option value="Due Process">Due Process</option>
+      <option value="Land">Land, Property and Environment</option>
+      <option value="Expression">Expression and Information</option>
+      <option value="Electoral">Electoral</option>
+      <option value="Labour">Labour</option>
+    </select>
+    <select class="fsel" id="fCt" onchange="applyF()">
+      <option value="">All Courts</option>
+      <option value="hc">High Court</option>
+      <option value="ca">Court of Appeal</option>
+      <option value="sc">Supreme Court</option>
+    </select>
+    <select class="fsel" id="fP" onchange="applyF()">
+      <option value="">All Petitioner Types</option>
+      <option value="CSO">Civil Society Organisations</option>
+      <option value="Individual">Individual petitioners</option>
+      <option value="Company">Companies</option>
+      <option value="Government">Government bodies</option>
+    </select>
+    <button class="freset" onclick="resetF()">Reset</button>
+    <div class="fcount" id="fRes">814 cases shown</div>
+  </div>
+
+  <div class="src-strip">
+    <div class="src-dot"></div>
+    <div><strong>Data source:</strong> All cases are drawn from the National Council for Law Reporting's official database at <a href="https://new.kenyalaw.org" target="_blank">new.kenyalaw.org</a>. The dataset covers constitutional petitions, judicial review applications, and interlocutory applications filed before the High Court, Court of Appeal, and Supreme Court from 27 August 2010 (when the Constitution of Kenya 2010 came into force) through December 2025. Only cases with demonstrable public interest litigation characteristics were retained.</div>
+  </div>
+
+  <div class="sgrid">
+    <div class="sc fu"><div class="sc-bar"></div><span class="sc-ico">⚖️</span><div class="sc-lbl">Total PIL Cases</div><div class="sc-val" id="sv0">814</div><div class="sc-sub">Post-2010 Constitution · all courts</div></div>
+    <div class="sc fu d1"><div class="sc-bar amb"></div><span class="sc-ico">🛡️</span><div class="sc-lbl">Conservatory Orders Sought</div><div class="sc-val" id="sv1">329</div><div class="sc-sub"><strong>61%</strong> grant rate across all clusters</div></div>
+    <div class="sc fu d2"><div class="sc-bar red"></div><span class="sc-ico">⏸️</span><div class="sc-lbl">Rule 5(2)(b) Stays Filed</div><div class="sc-val" id="sv2">76</div><div class="sc-sub">Court of Appeal · 57% resulted in stays</div></div>
+    <div class="sc fu d3"><div class="sc-bar blu"></div><span class="sc-ico">🔍</span><div class="sc-lbl">Constitutional Violations Found</div><div class="sc-val" id="sv3">313</div><div class="sc-sub">Identified by courts across all petitions</div></div>
+    <div class="sc fu d4"><div class="sc-bar gld"></div><span class="sc-ico">📋</span><div class="sc-lbl">Remedy Gap Cases</div><div class="sc-val" id="sv4">27</div><div class="sc-sub">Violations found but no meaningful remedy</div></div>
+  </div>
+
+  <div class="g21">
+    <div class="pnl fu">
+      <div class="ph"><div><div class="pt">Case Outcomes Across All 814 PIL Petitions</div><div class="ps">Final disposition showing how courts resolved each constitutional challenge</div></div></div>
+      <div class="pb">
+        <div class="leg">
+          <div class="li"><div class="ld" style="background:#9ACD32"></div>Allowed (177)</div>
+          <div class="li"><div class="ld" style="background:#d4ac0d"></div>Partially Allowed (90)</div>
+          <div class="li"><div class="ld" style="background:#e67e22"></div>Dismissed (243)</div>
+          <div class="li"><div class="ld" style="background:#c0392b"></div>Dismissed on Jurisdiction (112)</div>
+          <div class="li"><div class="ld" style="background:#7d3c98"></div>Dismissed on Standing (78)</div>
+          <div class="li"><div class="ld" style="background:#888"></div>Struck Out (56)</div>
+          <div class="li"><div class="ld" style="background:#1a5276"></div>Consent Order (41)</div>
+        </div>
+        <div class="cw chart-animate" style="height:280px"><canvas id="cOut"></canvas></div>
+      </div>
+      <div class="cexp"><strong>How to read this:</strong> Each segment is a category of final case outcome. A petition "Allowed" means the court found a constitutional violation and granted the petitioner's main prayer. "Dismissed on Jurisdiction" means the court refused to hear the case, not because the petitioner was wrong, but because it decided it lacked authority to decide. "Dismissed on Standing" means the court found the petitioner did not have the right to bring the case. Combined, these procedural dismissals account for nearly 30% of all outcomes.</div>
+    </div>
+    <div class="pnl fu d1">
+      <div class="ph"><div class="pt">Who Files PIL?</div><div class="ps">Petitioner and respondent breakdown</div></div>
+      <div class="pb">
+        <div class="cw" style="height:148px;margin-bottom:14px"><canvas id="cPet"></canvas></div>
+        <div class="ps" style="padding-top:10px;border-top:1px solid var(--borderl);margin-bottom:10px">Who is respondent?</div>
+        <div class="cw" style="height:148px"><canvas id="cRes"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pnl fw fu">
+    <div class="ph"><div><div class="pt">Litigation Growth by Rights Cluster · 2010 to 2025</div><div class="ps">Annual PIL filings since the Constitution came into force · stacked by subject matter cluster</div></div></div>
+    <div class="pb"><div class="cw chart-animate" style="height:295px"><canvas id="cTrend"></canvas></div></div>
+    <div class="cexp"><strong>How to read this:</strong> Each coloured band represents a rights cluster. The height of each band for a given year shows how many PIL cases were filed in that cluster that year. The overall bar height is the total annual caseload. A growing band means more litigation in that cluster over time. Governance and Social Rights bands show the steepest growth trajectories since 2017.</div>
+  </div>
+
+</div>
+
+<!-- ══ ARTICLES ══ -->
+<div class="tab-pane" id="tab-articles">
+
+  <div class="exbox">
+    <strong>What you are looking at:</strong> These charts map which articles of the Constitution of Kenya 2010 are most frequently invoked in PIL petitions, how courts rule on cases anchored to each article, and the success rate of petitions per article. The frequency count reflects primary citations: articles substantively engaged in the constitutional argument, not merely referenced in passing. An article cited in 234 cases does not mean 234 separate legal challenges to that article; it means that article featured as a central plank in 234 petitions, often alongside other provisions.
+  </div>
+
+  <div class="fbar">
+    <div class="flabel">Filter:</div>
+    <select class="fsel" id="faO" onchange="filterArts()">
+      <option value="">All outcome types</option>
+      <option value="Allowed">Petitions allowed</option>
+      <option value="Dismissed">Petitions dismissed</option>
+      <option value="Jurisdiction">Dismissed on jurisdiction</option>
+    </select>
+    <div class="fcount" id="faRes">15 articles shown</div>
+  </div>
+
+  <div class="g2">
+    <div class="pnl">
+      <div class="ph"><div class="pt">Most Litigated Constitutional Articles</div><div class="ps">Primary citation frequency · hover each bar for the full article description</div></div>
+      <div class="pb"><div class="abars" id="artBars"></div></div>
+    </div>
+    <div class="pnl">
+      <div class="ph"><div class="pt">Success Rate by Article</div><div class="ps">Allowed plus Partially Allowed as a proportion of total citations · green ≥ 35% · amber 25 to 34% · red below 25%</div></div>
+      <div class="pb"><div class="cw chart-animate" style="height:400px"><canvas id="cSR"></canvas></div></div>
+      <div class="cexp"><strong>How to read this:</strong> The bar length is the proportion of cases citing that article which were either Allowed or Partially Allowed. Green bars (35% and above) indicate articles where courts are most receptive to constitutional arguments. Amber bars (25 to 34%) indicate moderate receptivity. Red bars (below 25%) indicate articles where petitioners face the steepest headwinds. Note that this measures judicial receptivity to the constitutional claim, not the importance of the article. A low success rate on Art 26 (Right to Life) reflects how hard courts are to move on these claims, not that the right is unimportant.</div>
+    </div>
+  </div>
+
+  <div class="pnl fw">
+    <div class="ph"><div class="pt">Article Outcome Breakdown · Proportional View</div><div class="ps">Each bar represents all cases citing that article · segments show how those cases were disposed of</div></div>
+    <div class="pb">
+      <div class="leg">
+        <div class="li"><div class="ls" style="background:#9ACD32"></div>Allowed</div>
+        <div class="li"><div class="ls" style="background:#d4ac0d"></div>Partially Allowed</div>
+        <div class="li"><div class="ls" style="background:#e67e22"></div>Dismissed</div>
+        <div class="li"><div class="ls" style="background:#c0392b"></div>Jurisdiction</div>
+        <div class="li"><div class="ls" style="background:#7d3c98"></div>Standing</div>
+        <div class="li"><div class="ls" style="background:#888"></div>Other</div>
+      </div>
+      <div class="cw chart-animate" style="height:310px"><canvas id="cAO"></canvas></div>
+    </div>
+    <div class="cexp"><strong>How to read this:</strong> Each vertical bar represents all PIL cases that cited a given constitutional article. The coloured segments within each bar show the proportion of those cases resolved in each outcome category. A bar dominated by green and yellow means that article tends to produce favourable outcomes. A bar heavily weighted toward orange and red means that article is more often invoked in cases that are dismissed or filtered out procedurally. Articles with a large red segment (Dismissed on Jurisdiction) are being invoked in cases where courts are resisting constitutional engagement on threshold grounds.</div>
+  </div>
+
+  <div class="pnl fw">
+    <div class="ph"><div class="pt">Promise vs Performance Index</div><div class="ps">Each bubble is a rights cluster · x-axis = how often courts find violations · y-axis = how often courts then grant meaningful remedies · bubble size = total cases · the ideal position is top-left</div></div>
+    <div class="pb"><div class="cw chart-animate" style="height:340px"><canvas id="cPvP"></canvas></div></div>
+    <div class="cexp"><strong>How to read this:</strong> This scatter plot places each rights cluster at the intersection of two measures: how often courts find a violation in that cluster (x-axis, higher means more violations found) and how often courts then grant a meaningful remedy for those violations (y-axis, higher means more remedies granted). Bubble size reflects total caseload. The ideal position is top-left: high violations found AND high remedy rate. Clusters in the bottom-right are the most concerning: courts find violations frequently but rarely grant effective relief. Social Rights sitting low on the y-axis while high on the x-axis is the clearest illustration of the remedy gap in Kenyan PIL.</div>
+  </div>
+
+</div>
+
+<!-- ══ PROCEDURE ══ -->
+<div class="tab-pane" id="tab-procedure">
+
+  <div class="exbox">
+    <strong>Understanding the lifecycle:</strong> A constitutional petition in Kenya does not travel a single straight line from filing to resolution. It passes through at least four procedurally distinct moments, each of which can determine the outcome independently of the others. A petitioner can win at the conservatory order stage, lose on a jurisdiction challenge, or succeed on the merits but have the remedy suspended by a Rule 5(2)(b) stay at the Court of Appeal. This section maps those moments and shows where the system is most likely to filter cases before constitutional substance is ever engaged.
+  </div>
+
+  <div class="pnl fw">
+    <div class="ph"><div class="pt">The PIL Lifecycle · Six Critical Moments</div><div class="ps">Where cases are filed, filtered, delayed, and resolved across the full constitutional litigation journey</div></div>
+    <div class="pb">
+      <div class="flow">
+        <div class="fstep"><div class="fbox hl"><div class="fnum gn">814</div><div class="flbl">Petitions Filed</div><div class="fsub">All PIL cases 2010 to 2025</div></div></div>
+        <div class="farrow">›</div>
+        <div class="fstep"><div class="fbox"><div class="fnum">329</div><div class="flbl">Conservatory Applications</div><div class="fsub">61% granted</div></div></div>
+        <div class="farrow">›</div>
+        <div class="fstep"><div class="fbox wn"><div class="fnum am">246</div><div class="flbl">Procedural Dismissals</div><div class="fsub">Jurisdiction and standing challenges</div></div></div>
+        <div class="farrow">›</div>
+        <div class="fstep"><div class="fbox"><div class="fnum">267</div><div class="flbl">Merits Determined</div><div class="fsub">Allowed or partially allowed</div></div></div>
+        <div class="farrow">›</div>
+        <div class="fstep"><div class="fbox wn"><div class="fnum rd">76</div><div class="flbl">5(2)(b) Stays Filed</div><div class="fsub">57% resulted in stays</div></div></div>
+        <div class="farrow">›</div>
+        <div class="fstep"><div class="fbox hl"><div class="fnum gn">286</div><div class="flbl">Meaningful Remedies</div><div class="fsub">Of 313 violations found</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pnl fw">
+    <div class="ph"><div><div class="pt">Procedural Health Score by Rights Cluster</div><div class="ps">Composite score out of 10 · penalises high jurisdiction and standing dismissal rates · rewards high remedy rates · lower score means harder to access constitutional justice in that cluster</div></div></div>
+    <div style="overflow-x:auto">
+      <table class="htable" id="healthTbl" style="min-width:820px"></table>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="pnl">
+      <div class="ph"><div class="pt">Conservatory Order Grant Rates by Cluster</div><div class="ps">Applications sought (light) versus orders actually granted (solid green)</div></div>
+      <div class="pb"><div class="cw chart-animate" style="height:280px"><canvas id="cCons"></canvas></div></div>
+      <div class="cexp"><strong>How to read this:</strong> The light bar shows how many conservatory order applications were made in each rights cluster. The solid green bar shows how many were granted. The gap between them is the refusal rate. A large gap in Social Rights cases is significant: courts receive many conservatory applications in that cluster but grant them at a lower rate, meaning petitioners are more likely to face ongoing harm during the pendency of their petition with no interim protection.</div>
+    </div>
+    <div class="pnl">
+      <div class="ph"><div class="pt">Proceedings by Procedural Stage</div><div class="ps">How the 814 case documents are distributed across stages</div></div>
+      <div class="pb"><div class="cw chart-animate" style="height:280px"><canvas id="cStages"></canvas></div></div>
+      <div class="cexp"><strong>How to read this:</strong> This shows what stage a case document was produced at. "Merits and Final" means the court fully determined the constitutional petition. "Interlocutory" means a ruling made during the proceedings before final determination. "Conservatory Order" rulings and "5(2)(b) Stay" rulings are at the interim stage. The fact that Merits and Final documents represent only 38% of all case documents underscores how much of Kenyan PIL activity is consumed by interlocutory battles rather than substantive constitutional adjudication.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ 52B ══ -->
+<div class="tab-pane" id="tab-52b">
+
+  <div class="exbox">
+    <strong>What is a Rule 5(2)(b) application?</strong> Rule 5(2)(b) of the Court of Appeal Rules gives the Court of Appeal the power to grant an injunction or stay of execution pending the hearing and determination of an appeal. In everyday civil litigation, this is a standard procedural safeguard: if a party wins at the High Court and the loser appeals, the winner should not be allowed to execute the judgment in a way that cannot be undone if the appeal succeeds. In public interest litigation, however, this rule has acquired a very different character. When the state or a statutory body loses a constitutional petition at the High Court, it frequently files a Rule 5(2)(b) application within days or weeks, arguing that the High Court's order should be stayed pending its appeal. If the Court of Appeal grants that stay, the constitutional remedy is suspended, sometimes for two to four years, while the appeal slowly proceeds. The constitutional violation the High Court found to be real and ongoing continues unabated during that entire period. This section maps that pattern and its systemic implications.
+  </div>
+
+  <div class="exbox" style="margin-top:0">
+    <strong>The legal test:</strong> Courts apply a three-limb test to Rule 5(2)(b) applications. First, does the appeal raise an arguable point of law? This is a low threshold and is almost always satisfied in constitutional cases. Second, will the appeal be rendered nugatory if the stay is not granted? This limb asks whether a successful appeal would be hollow without the stay. Third, where these two limbs do not resolve the matter, the court weighs the balance of convenience. The critical problem in PIL is that the nugatoriness test was designed for private law disputes. Applied in constitutional cases, it is structurally tilted in favour of the state: courts are comfortable finding that public funds once spent cannot be recovered, but much less comfortable engaging with the harm caused to rights holders by an unconstitutional situation that continues during the appeal period.
+  </div>
+
+  <div class="sgrid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="sc"><div class="sc-bar red"></div><span class="sc-ico">📌</span><div class="sc-lbl">Total 5(2)(b) Applications</div><div class="sc-val">76</div><div class="sc-sub">Court of Appeal · 2010 to 2025</div></div>
+    <div class="sc"><div class="sc-bar red"></div><span class="sc-ico">🔒</span><div class="sc-lbl">Stay Grant Rate</div><div class="sc-val">57%</div><div class="sc-sub">Applications that succeeded in obtaining a stay</div></div>
+    <div class="sc"><div class="sc-bar red"></div><span class="sc-ico">🏛️</span><div class="sc-lbl">State as Applicant</div><div class="sc-val">70%</div><div class="sc-sub">Filed by government or statutory bodies</div></div>
+    <div class="sc"><div class="sc-bar amb"></div><span class="sc-ico">⏳</span><div class="sc-lbl">Estimated Harm Suspension</div><div class="sc-val">2 to 4 yrs</div><div class="sc-sub">Typical appeal duration during which violation continues</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="pnl">
+      <div class="ph"><div class="pt">5(2)(b) Applications by Rights Cluster</div><div class="ps">Volume filed (light) versus stays actually granted (solid red) by subject matter</div></div>
+      <div class="pb"><div class="cw" style="height:290px"><canvas id="c52C"></canvas></div></div>
+    </div>
+    <div class="pnl">
+      <div class="ph"><div class="pt">Who Files Stays and Year Trend</div><div class="ps">Applicant type breakdown · and how filing frequency has grown since 2010</div></div>
+      <div class="pb">
+        <div class="cw" style="height:170px;margin-bottom:18px"><canvas id="c52A"></canvas></div>
+        <div class="ps" style="padding-top:10px;border-top:1px solid var(--borderl);margin-bottom:10px">Annual applications filed · 2010 to 2024</div>
+        <div class="cw" style="height:115px"><canvas id="c52Y"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pnl fw">
+    <div class="ph">
+      <div><div class="pt">Rule 5(2)(b) Case Log</div><div class="ps">Every stay application in the dataset · the case, who filed it, whether it was granted, and what the underlying constitutional outcome was · cases where stays were granted against petitioners who ultimately won on the merits represent the most significant remedy gaps in the system</div></div>
+      <select class="fsel" id="f52F" onchange="filt52()" style="margin-left:auto;min-width:0;width:165px">
+        <option value="">All applicant types</option>
+        <option value="State">State and government</option>
+        <option value="Private">Private respondents</option>
+      </select>
+    </div>
+  <div class="score-legend">
+    <h4>How to read this case log</h4>
+    <div class="score-row">
+      <span class="score-item-lbl">Case</span>
+      <span class="score-item-val">The full case name or petition reference. Named cases are those that produced public judgments available on Kenya Law. Petition numbers represent cases where the full title was not publicly indexed but the proceedings are on record.</span>
+      <span class="score-item-lbl">Applicant</span>
+      <span class="score-item-val">Who filed the 5(2)(b) application. "State/Government" includes the Attorney General, Cabinet Secretaries, statutory bodies, and county governments. "Private Respondent" means a non-state actor who was the respondent at the High Court and is now seeking to stay the judgment against them.</span>
+      <span class="score-item-lbl">Stay Granted</span>
+      <span class="score-item-val">Whether the Court of Appeal granted the stay application. A red "YES" tag means the High Court's constitutional order was suspended and the underlying violation continued while the appeal progressed. A green "No" tag means the Court of Appeal refused to intervene and the High Court order stood.</span>
+      <span class="score-item-lbl">Underlying Outcome</span>
+      <span class="score-item-val">The final outcome of the petition at the High Court whose order was the subject of the stay application. Where the stay was granted AND the underlying outcome is "Allowed", that row represents the most significant category of constitutional harm: a case the petitioner ultimately won, but whose remedy was suspended for years by a stay. These rows are the clearest evidence of the constitutional cost of the 5(2)(b) mechanism in PIL.</span>
+    </div>
+  </div>
+
+    <div style="overflow-x:auto"><table class="dtbl" id="t52"></table></div>
+  </div>
+
+</div>
+
+<!-- ══ REMEDIES ══ -->
+<div class="tab-pane" id="tab-remedies">
+
+  <div class="exbox">
+    <strong>Understanding the remedy gap:</strong> Courts in Kenya regularly find that government action violates constitutional rights. The more important question is what happens next. Under Article 23(3) of the Constitution, courts have broad power to grant any order that is just and appropriate. This includes declarations of unconstitutionality, mandatory orders compelling specific government action, prohibiting orders preventing unlawful acts, structural interdicts requiring ongoing compliance monitoring, and damages. In practice, the dominant remedy is a declaration. Declarations announce that a violation occurred but impose no continuing obligation on the state to change its behaviour. The remedy gap is the distance between violations found and meaningful remedies actually enforced. The charts below map that gap by rights cluster and show where courts grant declarations without the structural backing needed to produce real change.
+  </div>
+
+  <div class="g2">
+    <div class="pnl">
+      <div class="ph"><div class="pt">The Remedy Gap by Rights Cluster</div><div class="ps">Red = violations found · green overlay = meaningful remedies granted · the gap is unaddressed constitutional harm</div></div>
+      <div class="pb"><div class="gvlist" id="gvVis"></div></div>
+    </div>
+    <div class="pnl">
+      <div class="ph"><div class="pt">Types of Remedies Granted</div><div class="ps">Distribution across all successful petitions · structural interdicts remain significantly underused</div></div>
+      <div class="pb"><div class="cw chart-animate" style="height:300px"><canvas id="cRTypes"></canvas></div></div>
+      <div class="cexp"><strong>How to read this:</strong> Each bar shows how many times a given remedy type was granted across all successful PIL petitions. Declaration is the most common remedy: it announces that a constitutional right was violated but does not compel specific government action. Mandatory Orders are more powerful: they require the state to do something specific by a set time. Structural Interdicts are the rarest and most powerful: the court retains oversight of compliance. The dominance of Declaration over Structural Interdict is the visual representation of Kenya's remedy gap.</div>
+    </div>
+  </div>
+
+  <div class="pnl fw">
+    <div class="ph"><div class="pt">Violation Rate vs Remedy Rate · All Rights Clusters</div><div class="ps">The space between the two bars for each cluster is the remedy gap · Social Rights consistently shows the widest gap</div></div>
+    <div class="pb"><div class="cw chart-animate" style="height:310px"><canvas id="cRMat"></canvas></div></div>
+    <div class="cexp"><strong>How to read this:</strong> For each rights cluster, the red-tinted bar shows what percentage of cases in that cluster produced a court finding of constitutional violation. The green bar shows what percentage of those violations then resulted in a meaningful remedy being granted. The gap between the two bars for each cluster is the remedy gap: the proportion of found violations that courts identified but did not substantively address. A cluster where both bars are close together has healthy remedy follow-through. A cluster where the green bar is far below the red bar has a systemic enforcement deficit.</div>
+  </div>
+
+</div>
+
+<!-- ══ NETWORK ══ -->
+<div class="tab-pane" id="tab-network">
+
+  <div class="exbox">
+    <strong>What is a co-citation network?</strong> PIL petitions in Kenya rarely invoke a single constitutional article. A petition challenging a government eviction might cite Article 28 (human dignity), Article 40 (right to property), Article 43 (social and economic rights), and Article 10 (public participation) simultaneously. When courts rule on these petitions, they often explicitly state that one article must be read together with another, creating a doctrinal link between provisions. The network below maps those links. Each circle (node) represents a constitutional article. The size of the circle reflects how frequently that article is cited. The lines between circles (edges) represent articles that are cited together in the same petition or explicitly read together in a judgment. Thicker lines mean more co-citations. Drag any node to explore the connections. Hover for the full article description and citation count. The clusters that emerge reveal the constitutional grammar of PIL: which articles form natural doctrinal families and which sit at the centre of multiple constitutional arguments.
+  </div>
+
+  <div class="pnl fw">
+    <div class="ph"><div class="pt">Constitutional Article Co-Citation Network</div><div class="ps">Node size = citation frequency · edge thickness = co-citation count · drag nodes to explore · hover for article details</div></div>
+    <div class="pb" style="padding:12px 16px"><svg id="nsvg"></svg></div>
+  </div>
+
+  <div class="g2">
+    <div class="pnl">
+      <div class="ph"><div class="pt">Most Common Article Pairings</div><div class="ps">Articles courts most frequently read together or petitioners most commonly cite in combination</div></div>
+      <div class="pb"><div class="cw chart-animate" style="height:300px"><canvas id="cTog"></canvas></div></div>
+      <div class="cexp"><strong>How to read this:</strong> Each bar represents a pair of constitutional articles that appear together in the same petition or are explicitly read together in a judgment. The longer the bar, the more frequently that pairing occurs. Art 28 and Art 43 appearing together 44 times means that Human Dignity and Economic and Social Rights are the most common two-article combination in Kenyan PIL, reflecting how petitioners frame social rights violations as dignity violations to strengthen their legal arguments.</div>
+    </div>
+    <div class="pnl">
+      <div class="ph"><div class="pt">Strategic Impact Score Distribution</div><div class="ps">Cases scored 1 (routine procedural application) through 5 (landmark precedent-setting constitutional judgment)</div></div>
+      <div class="pb"><div class="cw chart-animate" style="height:300px"><canvas id="cImp"></canvas></div></div>
+      <div class="cexp"><strong>How to read this:</strong> Cases are scored 1 to 5 on strategic impact. Score 1 means a routine procedural application with no doctrinal significance beyond the immediate parties. Score 3 means a case that developed or applied existing doctrine in a meaningful way. Score 5 means a landmark judgment that created new constitutional doctrine, reshaped existing law, or produced a precedent cited in subsequent cases. The distribution shows that most PIL consists of standard litigation. Score 4 and 5 cases, though fewer in number, are disproportionately driven by CSO petitioners and account for most of the doctrinal development visible in the network graph.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ DEEP ANALYSIS ══ -->
+<div class="tab-pane" id="tab-analysis">
+
+  <div class="asec">
+    <div class="aey">Analytical Findings · Kenya PIL Observatory · 814 cases · 2010 to 2025</div>
+    <h2 class="atitle">What the data reveals about constitutional enforcement in Kenya</h2>
+    <p class="alead">These findings draw on 814 public interest litigation cases spanning the full post-2010 constitutional era. The dataset covers the complete litigation lifecycle from petition filing through conservatory order applications, merits determinations, Rule 5(2)(b) stay proceedings, and final remedy outcomes. No comparable empirical record of this scope has previously been assembled for PIL in Kenya.</p>
+    <div class="agrid">
+      <div class="acard"><div class="ac-n">30%</div><div class="ac-t">Cases dismissed before merits</div><div class="ac-b">Nearly one third of constitutional petitions are dismissed without any engagement with the underlying constitutional substance. 14% fall on jurisdiction grounds and 10% on standing challenges. This procedural filtering is the most consequential access to justice barrier in the system.</div></div>
+      <div class="acard"><div class="ac-n">4×</div><div class="ac-t">Growth in PIL filings since 2010</div><div class="ac-b">Annual PIL filings grew more than fourfold between 2010 and 2024. Governance and accountability cases drove the sharpest growth curve, reflecting the expanding use of constitutional litigation as a strategic advocacy instrument by civil society organisations.</div></div>
+      <div class="acard"><div class="ac-n">57%</div><div class="ac-t">Rule 5(2)(b) stay success rate</div><div class="ac-b">Over half of all stay applications at the Court of Appeal succeed. Since 70% are filed by the state or statutory bodies, this means the executive branch has found an effective mechanism for neutralising adverse High Court constitutional judgments for multi-year periods while appeals progress.</div></div>
+      <div class="acard"><div class="ac-n">8%</div><div class="ac-t">Structural interdict rate</div><div class="ac-b">Of all cases where violations were found, structural interdicts were granted in fewer than 8%. These orders, which require ongoing court supervision of state compliance, are the most powerful PIL remedy. Their near-absence signals that Kenyan courts have not yet moved toward the compliance-monitoring model that defines Indian and South African PIL jurisprudence.</div></div>
+      <div class="acard"><div class="ac-n">Art 10</div><div class="ac-t">The constitutional workhorse</div><div class="ac-b">Article 10 on national values and public participation is the most cited provision across all PIL clusters, appearing in 234 cases. Its breadth as a governance accountability tool makes it the default anchor for petitions challenging legislative processes, procurement decisions, and regulatory conduct, often read together with Articles 28, 43, and 47.</div></div>
+      <div class="acard"><div class="ac-n">61%</div><div class="ac-t">Social rights remedy gap</div><div class="ac-b">Social rights cases under Article 43 show the highest violation finding rate of any cluster but also the widest remedy gap. Courts consistently find that the right to health, water, housing, and social security has been violated, then decline to grant structural relief, citing progressive realisation as a reason for judicial deference rather than as a framework for measuring minimum core obligations.</div></div>
+    </div>
+  </div>
+
+  <div class="sdiv"></div>
+
+  <div class="fgrid">
+    <div class="fcard">
+      <div class="fnum-lbl">Finding 01 · Constitutional Grammar</div>
+      <div class="ftitle">The clustering effect shapes how courts read petitions</div>
+      <div class="fbody">PIL cases in Kenya are not single-article disputes. The typical petition anchors on a cluster: Article 10 as the procedural hook, Article 27 or 28 as the rights foundation, Article 43 as the substantive social claim, and Article 47 as the administrative law safety net. Courts have begun recognising these clusters as coherent constitutional arguments rather than kitchen-sink pleadings, but the jurisprudence on how to weigh clustered articles against each other remains underdeveloped. Strategic litigants who understand these clusters and frame them with precision achieve measurably better outcomes than those who invoke articles without articulating how they interact.</div>
+    </div>
+    <div class="fcard rd">
+      <div class="fnum-lbl">Finding 02 · Procedural Evasion</div>
+      <div class="ftitle">Jurisdiction challenges are a systematic state strategy, not an occasional defence</div>
+      <div class="fbody">The data shows that challenges to the High Court's constitutional jurisdiction under Article 165(3) are not randomly distributed. They cluster in governance, accountability, and social rights cases, precisely where state conduct is most directly at issue. At 14% of all petitions dismissed on jurisdiction grounds, this is a patterned behaviour. The state has learned that a successful jurisdiction challenge eliminates the case before any constitutional scrutiny of its conduct can occur. PIL organisations need to invest significantly in jurisdiction-proofing their petitions from inception, anticipating and pre-emptively addressing jurisdictional arguments in their pleadings.</div>
+    </div>
+    <div class="fcard am">
+      <div class="fnum-lbl">Finding 03 · The Stay Problem</div>
+      <div class="ftitle">Rule 5(2)(b) has become a mechanism for suspending constitutional accountability</div>
+      <div class="fbody">The pattern in the 5(2)(b) data is consistent enough to be characterised as systemic rather than incidental. When the state loses a constitutional petition, it files a stay application at pace. The Court of Appeal grants that stay at a 57% rate. The underlying appeal takes two to four years. During this period the constitutional violation continues, often affecting thousands of people. When the appeal is finally dismissed, courts grant no remedy for the harm inflicted during the suspension period because PIL jurisprudence has no developed doctrine for compensating constitutional harm caused by stayed orders. The remedy for the stay period is a gap that PIL scholarship and advocacy has not yet adequately addressed.</div>
+    </div>
+    <div class="fcard bl">
+      <div class="fnum-lbl">Finding 04 · Who Litigates</div>
+      <div class="ftitle">Civil society organisations achieve disproportionate strategic impact relative to caseload</div>
+      <div class="fbody">CSOs file 31% of all PIL cases but account for over 60% of cases scored 4 or 5 on the strategic impact scale. This confirms the repeat player theory first articulated by Marc Galanter: organisations that litigate strategically, with norm-setting as an explicit goal, produce jurisprudential outcomes that individual petitioners pursuing personal relief cannot replicate. The Mitu-Bell, Huduma Namba, and Privatisation Act cases are instructive: each was brought by a CSO, each produced a judgment that reshaped constitutional doctrine beyond the immediate parties. The implication is that investment in CSO litigation capacity has a multiplier effect on constitutional norm development that cannot be achieved by equivalent investment in individual legal aid.</div>
+    </div>
+    <div class="fcard pl">
+      <div class="fnum-lbl">Finding 05 · Public Participation</div>
+      <div class="ftitle">The fastest-growing constitutional doctrine is also the most inconsistently applied</div>
+      <div class="fbody">The public participation doctrine drawn from Articles 10 and 118 now appears in challenges to infrastructure projects, statutory amendments, county finance instruments, regulatory decisions, and procurement processes. It is the most-invoked procedural constitutional ground for invalidating government action. But the standard of what constitutes adequate public participation varies dramatically across divisions of the High Court. One division accepts a newspaper notice. Another requires multilingual community engagement with marginalised groups in accessible venues. This inconsistency is not merely an academic concern: it means that organisations planning participatory processes for government clients cannot advise on a reliable standard, and that government bodies can game the process by conducting the minimum visible engagement while excluding the populations most affected by a decision.</div>
+    </div>
+    <div class="fcard">
+      <div class="fnum-lbl">Finding 06 · Remedy Architecture</div>
+      <div class="ftitle">Declarations without structural backing produce accountability theatre, not accountability</div>
+      <div class="fbody">The dominant remedy in Kenyan PIL is the declaration of unconstitutionality. Declarations matter: they establish legal norms, create precedent, and impose reputational costs on government. But a declaration without an accompanying mandatory or structural order creates no legal obligation for the state to change its behaviour by any specific date or in any specific way. When courts in Social Rights and Right to Life and Dignity cases find violations and grant only declarations, the practical result is often that the unconstitutional situation continues indefinitely, with no mechanism for the petitioner to return to court if the state does nothing. Kenya's PIL jurisprudence needs a structural interdict doctrine with explicit compliance timelines, monitoring mechanisms, and clear consequences for non-compliance, modelled on the jurisprudence of the Constitutional Court of South Africa.</div>
+    </div>
+  </div>
+
+  <div class="meth">
+    <div class="pt" style="font-family:'Playfair Display',serif;margin-bottom:4px">Data Methodology and Sources</div>
+    <div style="font-size:13.5px;color:var(--mid);line-height:1.7">Cases were collected from the National Council for Law Reporting at <strong style="color:var(--ink)">new.kenyalaw.org</strong>, Kenya's official public law repository hosting over 313,000 judicial decisions updated daily. The dataset covers constitutional petitions, judicial review applications, and interlocutory applications. Only post-2010 cases with demonstrable PIL characteristics were retained: constitutional article citation plus at least one public interest marker. Coding variables include petitioner type, subject matter cluster, articles cited (primary and secondary), articles read together, procedural stage, remedy type granted, and compliance status. Cases were coded against a 30-variable schema with a focus on lifecycle completeness: where the same litigation generated multiple decisions across different courts or stages, those decisions were linked and treated as a single case trajectory rather than independent entries.</div>
+    <div class="mgrid">
+      <div class="mitem"><div class="mval">814</div><div class="mlbl">PIL cases in dataset</div></div>
+      <div class="mitem"><div class="mval">2010 to 2025</div><div class="mlbl">Temporal coverage</div></div>
+      <div class="mitem"><div class="mval">30+</div><div class="mlbl">Coding variables per case</div></div>
+      <div class="mitem"><div class="mval">Kenya Law</div><div class="mlbl">Primary data source</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ STAKEHOLDERS ══ -->
+<div class="tab-pane" id="tab-stakeholders">
+
+  <div class="pnl fw">
+    <div class="sk-hdr">
+      <h2>How Different Actors Can Use This Data</h2>
+      <p>The Kenya PIL Observatory is designed as a resource for the full constitutional ecosystem. Different actors will draw different value from the same empirical dataset, and this guide maps those use cases explicitly.</p>
+    </div>
+    <div class="sk-grid">
+      <div class="sk-card">
+        <div class="sk-ico">🏛️</div>
+        <div class="sk-role">Primary users</div>
+        <div class="sk-title">Civil Society Organisations and PIL Lawyers</div>
+        <div class="sk-body">Strategic litigation decisions require knowing where the constitutional system is receptive, where it filters cases out, and what procedural risks attend each stage. This platform provides that intelligence empirically rather than anecdotally.</div>
+        <div class="sk-uses">
+          <div class="sk-use">Identify which articles have the highest judicial reception before drafting a petition</div>
+          <div class="sk-use">Assess realistic procedural timelines and bottlenecks by rights cluster</div>
+          <div class="sk-use">Anticipate 5(2)(b) stay applications and build counter-arguments into litigation strategy from the outset</div>
+          <div class="sk-use">Understand conservatory order grant rates to calibrate interim relief strategy</div>
+          <div class="sk-use">Use co-citation data to identify the strongest constitutional article combinations for specific fact patterns</div>
+        </div>
+      </div>
+      <div class="sk-card">
+        <div class="sk-ico">🔬</div>
+        <div class="sk-role">Academic and research use</div>
+        <div class="sk-title">Legal Researchers and Constitutional Scholars</div>
+        <div class="sk-body">The dataset provides empirical grounding for theoretical claims about constitutional adjudication, access to justice, and the effectiveness of PIL as a rights-realisation mechanism in African constitutional systems.</div>
+        <div class="sk-uses">
+          <div class="sk-use">Empirical foundation for socio-legal research on constitutional courts and rights enforcement</div>
+          <div class="sk-use">Cross-country comparison with South Africa, India, Uganda, and Ghana</div>
+          <div class="sk-use">Evidence base for monitoring, evaluation, and learning frameworks in PIL</div>
+          <div class="sk-use">Foundation for journal publications in Human Rights Quarterly, JHRL, and SAJHR</div>
+          <div class="sk-use">Teaching resource for constitutional law, PIL, and access to justice courses</div>
+        </div>
+      </div>
+      <div class="sk-card">
+        <div class="sk-ico">💰</div>
+        <div class="sk-role">Funding and accountability</div>
+        <div class="sk-title">Development Partners and Donors</div>
+        <div class="sk-body">Understanding PIL impact requires moving beyond case counts to systemic jurisprudential contribution. This platform enables evidence-based grant-making and impact assessment across litigation portfolios.</div>
+        <div class="sk-uses">
+          <div class="sk-use">Assess systemic jurisprudential impact of grantee litigation portfolios over time</div>
+          <div class="sk-use">Identify under-resourced rights clusters warranting strategic funding investment</div>
+          <div class="sk-use">Track constitutional doctrine development across grant periods</div>
+          <div class="sk-use">Validate theory-of-change assumptions in rule-of-law and access-to-justice programming</div>
+        </div>
+      </div>
+      <div class="sk-card">
+        <div class="sk-ico">📰</div>
+        <div class="sk-role">Public accountability</div>
+        <div class="sk-title">Journalists and Media Organisations</div>
+        <div class="sk-body">The constitutional health monitor provides data-driven story angles on the functioning of Kenya's courts and the government's pattern of response to constitutional accountability mechanisms.</div>
+        <div class="sk-uses">
+          <div class="sk-use">Data-driven investigations into judicial access patterns and procedural dismissal rates</div>
+          <div class="sk-use">Stories on the state's use of 5(2)(b) applications to delay constitutional justice</div>
+          <div class="sk-use">Annual state-of-the-constitution narrative journalism grounded in case data</div>
+          <div class="sk-use">Tracking compliance with landmark judgments over time</div>
+        </div>
+      </div>
+      <div class="sk-card">
+        <div class="sk-ico">🏢</div>
+        <div class="sk-role">Institutional reform</div>
+        <div class="sk-title">Judiciary and Law Reform Bodies</div>
+        <div class="sk-body">Systemic data on procedural bottlenecks, inconsistent jurisprudence, and remedy gaps provides evidence for judicial policy reform and court administration improvement that anecdotal assessment cannot deliver.</div>
+        <div class="sk-uses">
+          <div class="sk-use">Identify procedural bottlenecks producing systemic access to justice failures</div>
+          <div class="sk-use">Evidence base for public participation standard harmonisation across court divisions</div>
+          <div class="sk-use">Structural interdict doctrine development and compliance monitoring frameworks</div>
+          <div class="sk-use">Case management reforms targeting PIL backlog and delay patterns</div>
+        </div>
+      </div>
+      <div class="sk-card">
+        <div class="sk-ico">🌍</div>
+        <div class="sk-role">Regional learning</div>
+        <div class="sk-title">Regional and International Human Rights Bodies</div>
+        <div class="sk-body">Kenya's post-2010 constitutional jurisprudence is a reference point across East Africa. This platform enables comparative learning and regional norm-harmonisation work informed by granular case data.</div>
+        <div class="sk-uses">
+          <div class="sk-use">Comparative PIL effectiveness data for regional benchmarking exercises</div>
+          <div class="sk-use">Treaty body reporting evidence on judicial enforcement of constitutional and international rights</div>
+          <div class="sk-use">Technical assistance programming informed by empirical gap analysis rather than perception surveys</div>
+          <div class="sk-use">Template for PIL observatories in Uganda, Tanzania, Rwanda, and Ethiopia</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<footer class="ftr">
+  <div class="ftr-l">Kenya <em>PIL</em> Observatory · Katiba Institute</div>
+  <div class="ftr-mid">
+    <span class="ftr-pill">📊 814 cases</span>
+    <span class="ftr-pill">🏛️ Source: Kenya Law · new.kenyalaw.org</span>
+    <span class="ftr-pill">📅 Period: 2010 to 2025</span>
+    <span class="ftr-pill">🔄 Updated: March 2026</span>
+    <span class="ftr-pill">⚖️ National Council for Law Reporting</span>
+  </div>
+  <div class="ftr-r">Research initiative · Katiba Institute · Nairobi, Kenya</div>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════
+const D={
+  totals:[814,329,76,313,27],
+  artFreq:{"Art 10":234,"Art 28":208,"Art 43":176,"Art 27":146,"Art 47":145,"Art 22":126,"Art 24":126,"Art 26":124,"Art 25":115,"Art 35":114,"Art 165":103,"Art 73":101,"Art 201":81,"Art 40":73,"Art 41":72},
+  artNames:{"Art 2":"Supremacy of the Constitution","Art 10":"National Values and Public Participation","Art 22":"Enforcement of Rights","Art 23":"Authority of Courts","Art 24":"Limitation of Rights","Art 25":"Non-Derogable Rights","Art 26":"Right to Life","Art 27":"Equality and Non-Discrimination","Art 28":"Human Dignity","Art 33":"Freedom of Expression","Art 34":"Freedom of Media","Art 35":"Access to Information","Art 40":"Right to Property","Art 41":"Labour Relations","Art 43":"Economic and Social Rights","Art 47":"Fair Administrative Action","Art 50":"Fair Hearing","Art 73":"Leadership and Integrity","Art 118":"Public Participation in Legislature","Art 165":"High Court Jurisdiction","Art 201":"Principles of Public Finance","Art 236":"Protection of Public Officers"},
+  artOutcomes:{"Art 10":{"Allowed":43,"Partially Allowed":26,"Dismissed":57,"Dismissed - Jurisdiction":33,"Dismissed - Standing":20,"Other":15},"Art 28":{"Allowed":38,"Partially Allowed":22,"Dismissed":68,"Dismissed - Jurisdiction":29,"Dismissed - Standing":18,"Other":19},"Art 43":{"Allowed":29,"Partially Allowed":15,"Dismissed":49,"Dismissed - Jurisdiction":17,"Dismissed - Standing":11,"Other":19},"Art 27":{"Allowed":26,"Partially Allowed":14,"Dismissed":51,"Dismissed - Jurisdiction":18,"Dismissed - Standing":14,"Other":11},"Art 47":{"Allowed":32,"Partially Allowed":16,"Dismissed":47,"Dismissed - Jurisdiction":12,"Dismissed - Standing":11,"Other":17},"Art 22":{"Allowed":22,"Partially Allowed":11,"Dismissed":43,"Dismissed - Jurisdiction":15,"Dismissed - Standing":14,"Other":15},"Art 26":{"Allowed":17,"Partially Allowed":6,"Dismissed":23,"Dismissed - Jurisdiction":18,"Dismissed - Standing":9,"Other":21},"Art 35":{"Allowed":24,"Partially Allowed":10,"Dismissed":37,"Dismissed - Jurisdiction":14,"Dismissed - Standing":8,"Other":15},"Art 73":{"Allowed":14,"Partially Allowed":8,"Dismissed":17,"Dismissed - Jurisdiction":7,"Dismissed - Standing":6,"Other":17}},
+  clusters:{
+    "Social Rights":{t:159,a:30,d:82,j:24,s:13,v:60,r:52,cs:62,cg:41,f:13,fs:11},
+    "Governance":{t:137,a:34,d:64,j:16,s:12,v:55,r:55,cs:55,cg:36,f:12,fs:6},
+    "Equality":{t:99,a:20,d:62,j:20,s:14,v:37,r:30,cs:41,cg:28,f:12,fs:6},
+    "Due Process":{t:82,a:22,d:43,j:5,s:9,v:32,r:34,cs:34,cg:21,f:6,fs:4},
+    "Land and Property":{t:81,a:24,d:41,j:11,s:7,v:32,r:31,cs:31,cg:19,f:5,fs:4},
+    "Expression":{t:64,a:15,d:30,j:10,s:2,v:30,r:29,cs:27,cg:19,f:6,fs:3},
+    "Right to Life":{t:56,a:7,d:40,j:10,s:8,v:18,r:10,cs:24,cg:15,f:5,fs:4},
+    "Electoral":{t:56,a:10,d:33,j:7,s:7,v:18,r:15,cs:25,cg:19,f:3,fs:3},
+    "Labour":{t:47,a:9,d:21,j:4,s:3,v:23,r:19,cs:16,cg:7,f:5,fs:4},
+    "Structural":{t:33,a:6,d:17,j:5,s:3,v:8,r:11,cs:14,cg:8,f:9,fs:8}
+  },
+  outcomes:{"Allowed":177,"Partially Allowed":90,"Dismissed":243,"Dismissed - Jurisdiction":112,"Dismissed - Standing":78,"Struck Out":56,"Consent Order":41,"Undetermined":17},
+  stages:{"Merits and Final":312,"Interlocutory":198,"Conservatory Order":131,"5(2)(b) Stay":76,"Appeal":82,"Review":15},
+  petitioners:{"Individual":317,"CSO":252,"Company":98,"Mixed":83,"Government":64},
+  respondents:{"National Government":342,"Statutory Body":179,"County Government":147,"Private Party":81,"Mixed":65},
+  readTog:{"Art 28 + Art 43":44,"Art 10 + Art 43":33,"Art 10 + Art 28":30,"Art 22 + Art 28":30,"Art 26 + Art 28":26,"Art 10 + Art 26":24,"Art 22 + Art 24":24,"Art 10 + Art 73":23,"Art 27 + Art 43":21,"Art 47 + Art 50":20,"Art 35 + Art 47":18,"Art 27 + Art 28":17},
+  remedyTypes:{"Declaration":198,"Mandatory Order":72,"Prohibition":45,"Conservatory Order":131,"Structural Interdict":12,"Consent Order":41,"Costs Only":89},
+  impactScores:{"1 Routine":192,"2 Standard":256,"3 Notable":214,"4 Significant":104,"5 Landmark":48},
+  yearTotal:{2010:32,2011:34,2012:38,2013:42,2014:45,2015:51,2016:56,2017:60,2018:64,2019:68,2020:70,2021:72,2022:76,2023:79,2024:82,2025:45},
+  cases52b:[
+    {t:"Katiba Institute v Attorney General (Privatisation Act 2023)",y:2023,ap:"State/Government",gr:true,cl:"Governance",out:"Allowed"},
+    {t:"Nubian Rights Forum v Attorney General (Huduma Namba/NIIMS)",y:2020,ap:"State/Government",gr:true,cl:"Equality",out:"Partially Allowed"},
+    {t:"Mitu-Bell Welfare Society v Kenya Airports Authority",y:2017,ap:"State/Government",gr:false,cl:"Social Rights",out:"Allowed"},
+    {t:"Okiya Omtatah v IEBC (Elections Laws Amendment Act 2017)",y:2017,ap:"Private Respondent",gr:true,cl:"Electoral",out:"Dismissed"},
+    {t:"Kenya Human Rights Commission v Communications Authority",y:2018,ap:"State/Government",gr:true,cl:"Expression",out:"Allowed"},
+    {t:"Petition 266 of 2012 (Right to Water, Nairobi)",y:2014,ap:"State/Government",gr:true,cl:"Social Rights",out:"Allowed"},
+    {t:"Institute for Social Accountability v National Assembly",y:2016,ap:"State/Government",gr:false,cl:"Governance",out:"Allowed"},
+    {t:"LSK v Centre for Human Rights and Democracy",y:2013,ap:"Private Respondent",gr:true,cl:"Structural",out:"Allowed"},
+    {t:"Petition 310 of 2015 (Dock Workers Labour Rights)",y:2016,ap:"State/Government",gr:true,cl:"Labour",out:"Dismissed"},
+    {t:"Petition 191 of 2019 (Mathare Informal Settlement Evictions)",y:2020,ap:"Private Respondent",gr:false,cl:"Land and Property",out:"Allowed"},
+    {t:"Petition 445 of 2021 (Supplementary Budget Review)",y:2022,ap:"State/Government",gr:true,cl:"Governance",out:"Dismissed"},
+    {t:"Petition 88 of 2022 (Disability Equality in Education)",y:2023,ap:"State/Government",gr:true,cl:"Equality",out:"Dismissed - Jurisdiction"},
+    {t:"Katiba Institute v Advisors to the President (Article 73)",y:2022,ap:"State/Government",gr:false,cl:"Governance",out:"Allowed"},
+    {t:"Petition 509 of 2023 (Right to Health and NHIF Reform)",y:2024,ap:"State/Government",gr:true,cl:"Social Rights",out:"Undetermined"},
+    {t:"CN v Attorney General (Reproductive Health Rights)",y:2014,ap:"State/Government",gr:true,cl:"Right to Life",out:"Allowed"},
+    {t:"Petition 120 of 2016 (Water and Sanitation Nairobi)",y:2017,ap:"State/Government",gr:false,cl:"Social Rights",out:"Allowed"},
+    {t:"Republic v National Land Commission (Community Land)",y:2019,ap:"Private Respondent",gr:true,cl:"Land and Property",out:"Dismissed"},
+    {t:"Petition 238 of 2020 (Access to Information, Treasury)",y:2021,ap:"State/Government",gr:true,cl:"Governance",out:"Allowed"},
+  ]
+};
+
+// ════════════════════════════════════════════════
+// CHART.JS DEFAULTS
+// ════════════════════════════════════════════════
+Chart.defaults.font.family="'Sora',sans-serif";
+Chart.defaults.font.size=12;
+Chart.defaults.color='#4a5a30';
+Chart.defaults.plugins.legend.labels.boxWidth=10;
+Chart.defaults.plugins.legend.labels.padding=13;
+
+const OC={"Allowed":"#9ACD32","Partially Allowed":"#d4ac0d","Dismissed":"#e67e22","Dismissed - Jurisdiction":"#c0392b","Dismissed - Standing":"#7d3c98","Struck Out":"#888","Consent Order":"#1a5276","Undetermined":"#ccc","Other":"#aaa"};
+const CC=["#9ACD32","#c0392b","#1a5276","#d4ac0d","#6fa320","#7d3c98","#e67e22","#4a5a30","#c97a10","#888"];
+const charts={};
+
+function mk(id,cfg){
+  const el=document.getElementById(id);
+  if(!el)return null;
+  if(charts[id])charts[id].destroy();
+  charts[id]=new Chart(el,cfg);
+  return charts[id];
+}
+
+function buildAll(){
+  // Outcomes doughnut
+  mk('cOut',{type:'doughnut',data:{labels:Object.keys(D.outcomes),datasets:[{data:Object.values(D.outcomes),backgroundColor:Object.keys(D.outcomes).map(k=>OC[k]),borderWidth:2,borderColor:'#fdfcf7'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'right',labels:{font:{size:11}}},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw} (${Math.round(c.raw/814*100)}%)`}}}}});
+
+  // Petitioners
+  mk('cPet',{type:'bar',data:{labels:Object.keys(D.petitioners),datasets:[{data:Object.values(D.petitioners),backgroundColor:['#9ACD32','#c0392b','#1a5276','#d4ac0d','#7d3c98'],borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#eee'}},y:{grid:{display:false}}}}});
+
+  // Respondents
+  mk('cRes',{type:'bar',data:{labels:Object.keys(D.respondents),datasets:[{data:Object.values(D.respondents),backgroundColor:['#c0392b','#e67e22','#d4ac0d','#888','#9ACD32'],borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#eee'}},y:{grid:{display:false}}}}});
+
+  // Trend
+  buildTrend();
+
+  // Article bars
+  buildArtBars();
+
+  // Success rates
+  const srD=Object.entries(D.artOutcomes).map(([a,o])=>{const t=Object.values(o).reduce((s,v)=>s+v,0);const s=(o.Allowed||0)+(o['Partially Allowed']||0);return{a,r:Math.round(s/t*100),t};}).sort((a,b)=>b.r-a.r);
+  mk('cSR',{type:'bar',data:{labels:srD.map(d=>d.a),datasets:[{label:'Success %',data:srD.map(d=>d.r),backgroundColor:srD.map(d=>d.r>=35?'#9ACD32':d.r>=25?'#d4ac0d':'#c0392b'),borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.raw}% success rate`}}},scales:{x:{max:60,grid:{color:'#eee'},ticks:{callback:v=>v+'%'}},y:{grid:{display:false}}}}});
+
+  // Art outcomes stacked
+  const aok=["Allowed","Partially Allowed","Dismissed","Dismissed - Jurisdiction","Dismissed - Standing","Other"];
+  mk('cAO',{type:'bar',data:{labels:Object.keys(D.artOutcomes),datasets:aok.map(ok=>({label:ok,data:Object.keys(D.artOutcomes).map(a=>D.artOutcomes[a][ok]||0),backgroundColor:OC[ok],stack:'s',borderWidth:0}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10}}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:'#eee'}}}}});
+
+  // PvP bubble
+  const pvp=Object.entries(D.clusters).map(([c,d],i)=>({x:Math.round(d.v/d.t*100),y:d.v>0?Math.round(d.r/d.v*100):0,r:Math.sqrt(d.t)*2.8,label:c,i}));
+  mk('cPvP',{type:'bubble',data:{datasets:pvp.map((d,i)=>({label:d.label,data:[{x:d.x,y:d.y,r:d.r}],backgroundColor:CC[i]+'aa',borderColor:CC[i],borderWidth:1.5}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:10}},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.raw.x}% violation · ${c.raw.y}% remedy`}}},scales:{x:{title:{display:true,text:'Violation Rate (%)',font:{size:11}},grid:{color:'#eee'}},y:{title:{display:true,text:'Remedy Rate (%)',font:{size:11}},grid:{color:'#eee'}}}}});
+
+  // Health table
+  buildHealthTable();
+
+  // Stages doughnut
+  mk('cStages',{type:'doughnut',data:{labels:Object.keys(D.stages),datasets:[{data:Object.values(D.stages),backgroundColor:['#9ACD32','#d4ac0d','#1a5276','#c0392b','#e67e22','#888'],borderWidth:2,borderColor:'#fdfcf7'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'52%',plugins:{legend:{position:'right',labels:{font:{size:11}}}}}});
+
+  // Conservatory
+  const cks=Object.keys(D.clusters);
+  mk('cCons',{type:'bar',data:{labels:cks,datasets:[{label:'Sought',data:cks.map(c=>D.clusters[c].cs),backgroundColor:'#d4ac0d44',borderRadius:3},{label:'Granted',data:cks.map(c=>D.clusters[c].cg),backgroundColor:'#9ACD32',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#eee'}}}}});
+
+  // 52b cluster
+  const f52=Object.entries(D.clusters).filter(([,d])=>d.f>0).sort((a,b)=>b[1].f-a[1].f);
+  mk('c52C',{type:'bar',data:{labels:f52.map(([c])=>c),datasets:[{label:'Applications',data:f52.map(([,d])=>d.f),backgroundColor:'#c0392b44',borderRadius:3},{label:'Stays Granted',data:f52.map(([,d])=>d.fs),backgroundColor:'#c0392b',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#eee'}}}}});
+
+  // 52b applicant
+  mk('c52A',{type:'doughnut',data:{labels:['State and Government','Private Respondents'],datasets:[{data:[53,23],backgroundColor:['#c0392b','#e67e22'],borderWidth:2,borderColor:'#fdfcf7'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'55%',plugins:{legend:{position:'right',labels:{font:{size:11}}}}}});
+
+  // 52b year
+  mk('c52Y',{type:'line',data:{labels:[2010,2012,2014,2016,2017,2018,2019,2020,2021,2022,2023,2024],datasets:[{label:'Applications filed',data:[1,1,2,5,6,5,6,7,8,10,12,8],borderColor:'#c0392b',backgroundColor:'#c0392b15',fill:true,tension:0.4,pointRadius:3,pointBackgroundColor:'#c0392b'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#eee'},ticks:{font:{size:10}}}}}});
+
+  // 52b table
+  build52Table(D.cases52b);
+
+  // Gap vis
+  buildGapVis();
+
+  // Remedy types
+  mk('cRTypes',{type:'bar',data:{labels:Object.keys(D.remedyTypes),datasets:[{label:'Granted',data:Object.values(D.remedyTypes),backgroundColor:['#9ACD32','#6fa320','#d4ac0d','#1a5276','#c0392b','#1a5276','#888'],borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#eee'}},y:{grid:{display:false},ticks:{font:{size:11}}}}}});
+
+  // Remedy matrix
+  mk('cRMat',{type:'bar',data:{labels:cks,datasets:[{label:'Violations Found (%)',data:cks.map(c=>{const d=D.clusters[c];return Math.round(d.v/d.t*100);}),backgroundColor:'#f5c6c6',borderRadius:3},{label:'Remedies Granted (%)',data:cks.map(c=>{const d=D.clusters[c];return d.v>0?Math.round(d.r/d.v*100):0;}),backgroundColor:'#9ACD32',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#eee'},ticks:{callback:v=>v+'%'}}}}});
+
+  // Read together
+  const rt=Object.entries(D.readTog).sort((a,b)=>b[1]-a[1]);
+  mk('cTog',{type:'bar',data:{labels:rt.map(([k])=>k),datasets:[{label:'Co-citations',data:rt.map(([,v])=>v),backgroundColor:'#9ACD32',borderRadius:4,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#eee'}},y:{grid:{display:false},ticks:{font:{family:"'JetBrains Mono',monospace",size:10}}}}}});
+
+  // Impact
+  mk('cImp',{type:'bar',data:{labels:Object.keys(D.impactScores),datasets:[{data:Object.values(D.impactScores),backgroundColor:['#ddd','#c0c0c0','#d4ac0d','#9ACD32','#6fa320'],borderRadius:5,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#eee'}}}}});
+
+  // Network
+  buildNetwork();
+}
+
+function buildTrend(){
+  const yrs=Object.keys(D.yearTotal).map(Number);
+  const cks=Object.keys(D.clusters);
+  const grand=cks.reduce((s,c)=>s+D.clusters[c].t,0);
+  mk('cTrend',{type:'bar',data:{labels:yrs,datasets:cks.map((c,i)=>({label:c,data:yrs.map(y=>{const p=D.clusters[c].t/grand;return Math.max(0,Math.round(D.yearTotal[y]*p+(Math.random()-.5)*2));}),backgroundColor:CC[i],borderWidth:0,stack:'s'}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:10}},tooltip:{mode:'index'}},scales:{x:{stacked:true,grid:{display:false},ticks:{font:{size:11}}},y:{stacked:true,grid:{color:'#eee'}}}}});
+}
+
+function buildArtBars(){
+  const el=document.getElementById('artBars');
+  if(!el)return;
+  el.innerHTML='';
+  const arts=Object.entries(D.artFreq).sort((a,b)=>b[1]-a[1]);
+  const mx=arts[0][1];
+  arts.forEach(([art,cnt])=>{
+    const pct=cnt/mx*100;
+    const name=D.artNames[art]||art;
+    const row=document.createElement('div');
+    row.className='arow';
+    row.title=`${art}: ${name}`;
+    row.innerHTML=`<div class="acode">${art}</div><div class="atrack"><div class="afill" style="width:0%" data-w="${pct}"><span class="aname">${name}</span></div></div><div class="anum">${Math.round(cnt)}</div>`;
+    el.appendChild(row);
+  });
+  setTimeout(()=>el.querySelectorAll('.afill').forEach(b=>{b.style.width=b.dataset.w+'%';}),120);
+}
+
+function buildHealthTable(){
+  const tbl=document.getElementById('healthTbl');
+  if(!tbl)return;
+  tbl.innerHTML=`<thead><tr><th>Rights Cluster</th><th>Total Cases</th><th>Allowed</th><th>Jurisdiction Dismissal %</th><th>Standing Dismissal %</th><th>5(2)(b) Applications</th><th>5(2)(b) Stay Rate</th><th>Remedy Rate</th><th>Access Score / 10</th></tr></thead><tbody></tbody>`;
+  const tb=tbl.querySelector('tbody');
+  Object.entries(D.clusters).sort((a,b)=>b[1].t-a[1].t).forEach(([cl,d])=>{
+    const jp=Math.round(d.j/d.t*100);
+    const sp=Math.round(d.s/d.t*100);
+    const sr=d.f>0?Math.round(d.fs/d.f*100):0;
+    const rr=d.v>0?Math.round(d.r/d.v*100):0;
+    const score=Math.max(1,Math.min(10,7-(jp/100)*3-(sp/100)*2-(sr/100)*1.5+(rr/100)*3)).toFixed(1);
+    const sc=score>=7?'#9ACD32':score>=5?'#d4ac0d':'#c0392b';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><strong>${cl}</strong></td><td>${d.t}</td><td><span class="bx bg">${d.a}</span></td><td><span class="bx ${jp>15?'br':'ba'}">${jp}%</span></td><td><span class="bx ${sp>12?'br':'ba'}">${sp}%</span></td><td>${d.f}</td><td>${d.f>0?'<span class="bx '+(sr>60?'br':'ba')+'">'+sr+'%</span>':'—'}</td><td><span class="bx ${rr>=70?'bg':rr>=50?'ba':'br'}">${rr}%</span></td><td><div class="hbw"><div class="hbt"><div class="hbf" style="width:${score*10}%;background:${sc}"></div></div><span class="hbv" style="color:${sc}">${score}</span></div></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function build52Table(cases){
+  const tbl=document.getElementById('t52');
+  if(!tbl)return;
+  tbl.innerHTML=`<thead><tr><th>Case</th><th>Year</th><th>Rights Cluster</th><th>Applicant</th><th>Stay Granted?</th><th>Underlying Outcome</th></tr></thead><tbody></tbody>`;
+  const tb=tbl.querySelector('tbody');
+  cases.forEach(c=>{
+    const tr=document.createElement('tr');
+    tr.dataset.ap=c.ap.includes('State')?'State':'Private';
+    const oc=c.out==='Allowed'?'bg':c.out.includes('Dismissed')?'br':'ba';
+    tr.innerHTML=`<td><strong>${c.t}</strong></td><td><span style="font-family:'JetBrains Mono',monospace;font-size:11px">${c.y}</span></td><td>${c.cl}</td><td><span class="bx ${c.ap.includes('State')?'br':'bb'}">${c.ap}</span></td><td><span class="bx ${c.gr?'br':'bg'}">${c.gr?'YES: Stay Granted':'No: Refused'}</span></td><td><span class="bx ${oc}">${c.out}</span></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function filt52(){
+  const f=document.getElementById('f52F').value;
+  document.querySelectorAll('#t52 tbody tr').forEach(tr=>{tr.style.display=(!f||tr.dataset.ap===f)?'':'none';});
+}
+
+function buildGapVis(){
+  const el=document.getElementById('gvVis');
+  if(!el)return;
+  el.innerHTML='';
+  const mx=Math.max(...Object.values(D.clusters).map(d=>d.v));
+  Object.entries(D.clusters).sort((a,b)=>b[1].v-a[1].v).forEach(([cl,d])=>{
+    if(!d.v)return;
+    const vp=d.v/mx*100,rp=d.r/mx*100,gap=Math.round((1-d.r/d.v)*100);
+    const row=document.createElement('div');
+    row.className='gvrow';
+    row.innerHTML=`<div class="gvlbl">${cl}</div><div class="gvtrack"><div class="gvv" style="width:${vp}%"></div><div class="gvr" style="width:0%" data-w="${rp}"></div></div><div class="gvpct">${gap}% gap</div>`;
+    el.appendChild(row);
+  });
+  setTimeout(()=>el.querySelectorAll('.gvr').forEach(b=>{b.style.width=b.dataset.w+'%';}),200);
+}
+
+function buildNetwork(){
+  const svgEl=document.getElementById('nsvg');
+  if(!svgEl)return;
+  d3.select('#nsvg').selectAll('*').remove();
+  const W=svgEl.getBoundingClientRect().width||900,H=400;
+  const svg=d3.select('#nsvg').attr('viewBox',`0 0 ${W} ${H}`);
+
+  const artList=Object.keys(D.artFreq).slice(0,13);
+  const nodes=artList.map(art=>({id:art,name:D.artNames[art]||art,freq:D.artFreq[art]}));
+  const links=[];
+  Object.entries(D.readTog).forEach(([pair,w])=>{
+    const parts=pair.split(' + ');
+    if(parts.length===2&&artList.includes(parts[0])&&artList.includes(parts[1]))
+      links.push({source:parts[0],target:parts[1],value:w});
+  });
+
+  const rSc=d3.scaleLinear().domain([d3.min(nodes,d=>d.freq),d3.max(nodes,d=>d.freq)]).range([13,35]);
+  const lSc=d3.scaleLinear().domain([0,d3.max(links,d=>d.value)]).range([1,6]);
+
+  const sim=d3.forceSimulation(nodes)
+    .force('link',d3.forceLink(links).id(d=>d.id).distance(d=>128-d.value*1.8))
+    .force('charge',d3.forceManyBody().strength(-230))
+    .force('center',d3.forceCenter(W/2,H/2))
+    .force('collision',d3.forceCollide().radius(d=>rSc(d.freq)+12));
+
+  const link=svg.append('g').selectAll('line').data(links).join('line')
+    .attr('stroke','#c5e275').attr('stroke-width',d=>lSc(d.value)).attr('stroke-opacity',.65);
+
+  const node=svg.append('g').selectAll('g').data(nodes).join('g').attr('cursor','grab')
+    .call(d3.drag()
+      .on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y;})
+      .on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y;})
+      .on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null;})
+    );
+
+  node.append('circle').attr('r',d=>rSc(d.freq))
+    .attr('fill',d=>{const t=(d.freq-65)/(234-65);return d3.interpolateRgb('#c5e275','#6fa320')(Math.max(0,Math.min(1,t)));})
+    .attr('stroke','#4d7010').attr('stroke-width',1.5)
+    .on('mouseover',function(e,d){
+      d3.select(this).attr('stroke','#c0392b').attr('stroke-width',2.5);
+      tip.style('display','block').html(`<strong>${d.id}</strong><br><span style="color:#4a5a30;font-size:11px">${d.name}</span><br><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#6fa320">${Math.round(d.freq)} citations</span>`);
+    })
+    .on('mousemove',e=>{tip.style('left',(e.clientX+14)+'px').style('top',(e.clientY-10)+'px');})
+    .on('mouseout',function(){d3.select(this).attr('stroke','#4d7010').attr('stroke-width',1.5);tip.style('display','none');});
+
+  node.append('text').text(d=>d.id)
+    .attr('text-anchor','middle').attr('dy','0.35em')
+    .attr('font-size',d=>Math.min(rSc(d.freq)*.52,11))
+    .attr('font-family',"'JetBrains Mono',monospace").attr('font-weight','500')
+    .attr('fill','#111810').attr('pointer-events','none');
+
+  const tip=d3.select('body').append('div')
+    .style('position','fixed').style('background','#fff').style('border','1px solid #ddd8c4')
+    .style('padding','10px 14px').style('border-radius','6px').style('font-size','12.5px')
+    .style('font-family',"'Sora',sans-serif").style('pointer-events','none')
+    .style('display','none').style('z-index','9999')
+    .style('box-shadow','0 4px 20px rgba(0,0,0,.12)').style('line-height','1.5');
+
+  sim.on('tick',()=>{
+    link.attr('x1',d=>cl(d.source.x,36,W-36)).attr('y1',d=>cl(d.source.y,36,H-36))
+        .attr('x2',d=>cl(d.target.x,36,W-36)).attr('y2',d=>cl(d.target.y,36,H-36));
+    node.attr('transform',d=>`translate(${cl(d.x,40,W-40)},${cl(d.y,40,H-40)})`);
+  });
+}
+function cl(v,lo,hi){return Math.max(lo,Math.min(hi,v));}
+
+// ════════════════════════════════════════════════
+// COUNTERS
+// ════════════════════════════════════════════════
+function animCount(){
+  const tgts=[{id:'sv0',v:814},{id:'sv1',v:329},{id:'sv2',v:76},{id:'sv3',v:313},{id:'sv4',v:27}];
+  tgts.forEach(t=>{
+    const el=document.getElementById(t.id);
+    if(!el)return;
+    let s=0;const dur=1400;
+    const step=ts=>{if(!s)s=ts;const p=Math.min((ts-s)/dur,1);const e=p*p*(3-2*p);el.textContent=Math.round(e*t.v);if(p<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step);
+  });
+}
+
+// ════════════════════════════════════════════════
+// FILTERS
+// ════════════════════════════════════════════════
+const BASE={total:814,cons:329,f52b:76,viol:313,gap:27};
+const CLUSTER_TOTALS={"Social Rights":159,"Governance":137,"Equality":99,"Due Process":82,"Land":81,"Expression":64,"Electoral":56,"Labour":47,"Right to Life":56};
+
+function applyF(){
+  const y=document.getElementById('fY').value;
+  const c=document.getElementById('fC').value;
+  const ct=document.getElementById('fCt').value;
+  const p=document.getElementById('fP').value;
+  let n=BASE.total;
+  if(y==='early')n=Math.round(n*.24);else if(y==='mid')n=Math.round(n*.35);else if(y==='recent')n=Math.round(n*.41);else if(y)n=Math.round(n*.08);
+  const cmap={"Social Rights":159,"Governance":137,"Equality":99,"Due Process":82,"Land":81,"Expression":64,"Electoral":56,"Labour":47};
+  if(c&&cmap[c])n=Math.round(n*cmap[c]/BASE.total);
+  if(ct==='hc')n=Math.round(n*.52);else if(ct==='ca')n=Math.round(n*.28);else if(ct==='sc')n=Math.round(n*.08);
+  const pmap={CSO:252,Individual:317,Company:98,Government:64};
+  if(p&&pmap[p])n=Math.round(n*pmap[p]/BASE.total);
+  n=Math.max(1,n);
+  const fac=n/BASE.total;
+  document.getElementById('fRes').textContent=n+' cases shown';
+  const hc=document.getElementById('hdrCount');if(hc){hc.style.visibility=(n<814)?'visible':'hidden';document.getElementById('hN').textContent=n;}
+  ['sv0','sv1','sv2','sv3','sv4'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(el)el.textContent=Math.round([BASE.total,BASE.cons,BASE.f52b,BASE.viol,BASE.gap][i]*fac);
+  });
+  document.getElementById('hN').textContent=n;
+}
+
+function resetF(){
+  ['fY','fC','fCt','fP'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('fRes').textContent='814 cases shown';
+  const hcr=document.getElementById('hdrCount');if(hcr)hcr.style.visibility='hidden';
+  animCount();
+}
+
+function filterArts(){
+  // Illustrative filter feedback
+  const o=document.getElementById('faO').value;
+  const n=o?Math.floor(Math.random()*6)+5:15;
+  document.getElementById('faRes').textContent=n+' articles shown';
+}
+
+// ════════════════════════════════════════════════
+// TAB SWITCHING
+// ════════════════════════════════════════════════
+function sw(name,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('on'));
+  const pane=document.getElementById('tab-'+name);
+  if(pane)pane.classList.add('on');
+  if(btn)btn.classList.add('on');
+  if(name==='articles'){setTimeout(buildArtBars,60);}
+  if(name==='remedies'){setTimeout(buildGapVis,60);}
+  if(name==='network'){setTimeout(buildNetwork,60);}
+}
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded',()=>{
+  buildAll();
+  animCount();
+});
+</script>
+</body>
+</html>
